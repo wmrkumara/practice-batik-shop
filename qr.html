@@ -125,7 +125,9 @@
     var nameSi = cfg.shopNameSi || "";
     var nameEn = cfg.shopNameEn || "";
     $("nameSi").textContent = nameSi || nameEn;
-    $("nameEn").textContent = nameSi && nameEn ? nameEn : "";
+    // If the Sinhala name already ends with the English name in brackets, do not show it twice.
+    var enInBrackets = nameEn && nameSi.slice(-(nameEn.length + 3)) === " (" + nameEn + ")";
+    $("nameEn").textContent = nameSi && nameEn && !enInBrackets ? nameEn : "";
     $("tagSi").textContent = cfg.taglineSi || "";
     $("tagEn").textContent = cfg.taglineEn || "";
     document.title = "QR poster - " + (nameEn || nameSi);

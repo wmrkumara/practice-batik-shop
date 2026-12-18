@@ -545,6 +545,10 @@
       optWarn.setAttribute("role", "alert");
       optWarn.hidden = true;
       opts.appendChild(optWarn);
+      // The red message goes away as soon as the customer changes a choice.
+      [sizeSel, colourSel].forEach(function (sel) {
+        if (sel) sel.addEventListener("change", function () { optWarn.hidden = true; });
+      });
       body.appendChild(opts);
     }
 

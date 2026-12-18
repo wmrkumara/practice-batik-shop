@@ -1,0 +1,26 @@
+{
+  "shopNameSi": "ඩෙමෝ ජූස් බාර් (Demo Juice Bar)",
+  "shopNameEn": "Demo Juice Bar",
+  "taglineSi": "නැවුම් පළතුරු යුෂ සහ කෙටි කෑම",
+  "taglineEn": "Fresh juices and short eats",
+  "whatsappNumber": "94701500743",
+  "primaryColor": "#1f6b3a",
+  "defaultLanguage": "si",
+  "currencyLabel": "Rs.",
+  "address": "Main Street, Mahiyangana",
+  "mapLink": "",
+  "openingHours": "Daily 8:00 am – 8:00 pm",
+  "aboutSi": "අපි දිනපතා නැවුම් පළතුරුවලින් යුෂ හදනවා.",
+  "aboutEn": "We make fresh fruit juice every day.",
+  "deliveryNoteSi": "බෙදාහැරීමේ ගාස්තු ඇණවුම තහවුරු කරද්දී කියනවා.",
+  "deliveryNoteEn": "Delivery charges are confirmed when we confirm the order.",
+  "paymentNoteSi": "ගෙවීම: භාණ්ඩය භාරගන්නා විට මුදල් ගෙවීම.",
+  "paymentNoteEn": "Payment: cash when you receive the order.",
+  "orderTypes": [
+    "pickup",
+    "delivery",
+    "dinein"
+  ],
+  "logo": "",
+  "siteUrl": "https://wmrkumara.github.io/practice-batik-shop/demo-juice-bar/"
+}

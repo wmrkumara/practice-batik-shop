@@ -1,0 +1,81 @@
+{
+  "categories": [
+    { "id": "juice", "nameSi": "යුෂ", "nameEn": "Juices" },
+    { "id": "short-eats", "nameSi": "කෙටි කෑම", "nameEn": "Short eats" },
+    { "id": "rice", "nameSi": "බත්", "nameEn": "Rice & curry" }
+  ],
+  "products": [
+    {
+      "id": "j001",
+      "nameSi": "අවොකාඩෝ යුෂ (Avocado juice)",
+      "nameEn": "Avocado juice",
+      "price": 350,
+      "category": "juice",
+      "image": "",
+      "descriptionSi": "නැවුම් අවොකාඩෝ, කිරි සහ සීනි.",
+      "descriptionEn": "Fresh avocado with milk and sugar.",
+      "available": true,
+      "badge": "popular",
+      "sizes": [
+        { "nameSi": "පොඩි", "nameEn": "Small", "price": 350 },
+        { "nameSi": "ලොකු", "nameEn": "Large", "price": 550 }
+      ]
+    },
+    {
+      "id": "j002",
+      "nameSi": "දෙහි යුෂ (Lime juice)",
+      "nameEn": "Lime juice",
+      "price": 200,
+      "category": "juice",
+      "image": "",
+      "descriptionSi": "සීනි හෝ ලුණු සමඟ.",
+      "descriptionEn": "With sugar or salt.",
+      "available": true,
+      "badge": "",
+      "sizes": [
+        { "nameSi": "පොඩි", "nameEn": "Small", "price": 200 },
+        { "nameSi": "ලොකු", "nameEn": "Large", "price": 320 }
+      ]
+    },
+    {
+      "id": "s001",
+      "nameSi": "මාළු පාන් (Fish bun)",
+      "nameEn": "Fish bun",
+      "price": 120,
+      "category": "short-eats",
+      "image": "",
+      "descriptionSi": "උණුවෙන්ම.",
+      "descriptionEn": "Served hot.",
+      "available": true,
+      "badge": ""
+    },
+    {
+      "id": "r001",
+      "nameSi": "කුකුල් මස් බත් (Chicken rice & curry)",
+      "nameEn": "Chicken rice & curry",
+      "price": 650,
+      "category": "rice",
+      "image": "",
+      "descriptionSi": "කුකුල් මස්, පරිප්පු සහ එළවළු තුනක්.",
+      "descriptionEn": "Chicken curry, dhal and three vegetables.",
+      "available": true,
+      "badge": "",
+      "sizes": [
+        { "nameSi": "සාමාන්‍ය", "nameEn": "Regular", "price": 650 },
+        { "nameSi": "විශාල", "nameEn": "Large", "price": 850 }
+      ]
+    },
+    {
+      "id": "r002",
+      "nameSi": "එළවළු බත් (Vegetable rice & curry)",
+      "nameEn": "Vegetable rice & curry",
+      "price": 480,
+      "category": "rice",
+      "image": "",
+      "descriptionSi": "පරිප්පු සහ එළවළු හතරක්.",
+      "descriptionEn": "Dhal and four vegetables.",
+      "available": false,
+      "badge": ""
+    }
+  ]
+}

@@ -144,9 +144,13 @@ a { color: var(--primary); }
   border-radius: 12px;
 }
 .badge.popular { background: #8a3b12; }
+/* A card with no photo has no picture to sit on, so the badge sits above the name. */
+.card.no-photo .badge { position: static; align-self: flex-start; margin: 8px 0 0 10px; }
+.card.no-photo .card-body { padding-top: 6px; }
 
 .card-body { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
 .p-name { margin: 0; font-size: 0.95rem; font-weight: 600; line-height: 1.35; }
+.p-desc { margin: 0; font-size: 0.85rem; line-height: 1.35; color: var(--muted); }
 .p-price { margin: 0; font-weight: 700; color: var(--primary); }
 .p-stock {
   margin: 0;
@@ -162,13 +166,13 @@ a { color: var(--primary); }
 .opt-select {
   width: 100%;
   min-height: 44px;
-  padding: 0 8px;
+  padding: 0 4px;
   border: 1px solid #8a8a8a;
   border-radius: 8px;
   background: #ffffff;
   color: inherit;
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
 }
 .opt-warn { margin: 0; color: #9a1c10; font-size: 0.85rem; font-weight: 600; }
 .opt-warn[hidden] { display: none; }
@@ -357,6 +361,21 @@ a { color: var(--primary); }
   color: var(--text);
   font: inherit;
 }
+.order-type { margin: 0 0 10px; padding: 0; border: 0; min-width: 0; }
+.order-type legend { padding: 0; margin-bottom: 4px; font-size: 0.9rem; }
+.ot-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-bottom: 6px;
+  padding: 6px 10px;
+  border: 1px solid #8f8a84;
+  border-radius: 8px;
+  background: #ffffff;
+}
+.ot-choice input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--primary); }
+.ot-choice span { font-size: 1rem; }
 .note { margin: 6px 0; font-size: 0.9rem; color: var(--text); }
 .order-warn {
   margin: 8px 0;

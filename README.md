@@ -34,6 +34,8 @@ shop-kit-template/
   qr.html               printable A4 QR poster
   vendor/               the QR library (MIT licence) and its licence file
   images/               sample pictures (WebP, each under 80 KB)
+  examples/
+    juice-bar/                       sample config.json and products.json for a food or drink shop (fictional)
   sales-sheet/
     Shop-Sales-Sheet-Template.xlsx   blank sales sheet
     Shop-Sales-Sheet-Sample.xlsx     the same sheet with 30 fake sales
@@ -64,6 +66,7 @@ shop-kit-template/
 | `mapLink` | Optional `https://` link. Empty = hidden |
 | `aboutSi`, `aboutEn` | Short about text |
 | `deliveryNoteSi/En`, `paymentNoteSi/En` | Notes shown in the order panel |
+| `orderTypes` | Optional, for food and drink shops: a list made of `"pickup"`, `"delivery"` and `"dinein"`, for example `["pickup", "delivery", "dinein"]`. The order panel then asks how the customer wants the order (the first one listed is pre-selected), asks "When do you need it?", and asks for the address only when the customer picks delivery. The message gets an `Order type:` line. Leave it out (or `[]`) for a normal shop: nothing changes. Anything else in the list is ignored with a red `[Shop Kit]` message in the Console |
 | `logo` | Optional picture path inside `images/`. Empty = hidden. Web addresses are blocked |
 | `siteUrl` | The shop's web address, with a final slash. Used for the QR poster and search-engine data |
 
@@ -75,6 +78,10 @@ shop-kit-template/
 - `available: false` shows a grey "Out of stock" label and disables the Add button.
 - `badge` is `new`, `popular` or empty.
 - `sizes` and `colours` are optional lists of choices, for example `"sizes": ["S", "M", "L"]` and `"colours": [{ "nameSi": "රතු (Red)", "nameEn": "Red" }, "Blue"]` (a plain word is used in both languages). When a product has choices, the customer must pick them before **Add**. The order panel and the WhatsApp message then show them, for example `1) බතික් ගවුම (Batik dress) – M, Red x 1 — Rs. 4,500`. The same product in two colours is two lines in the order. Limits: 12 choices per list, 30 letters per choice, no repeats; anything else is ignored and shown as a red `[Shop Kit]` message in the Console. The price, photo and "Out of stock" setting are the same for all choices, and the sales sheet counts stock per product, not per size or colour. If a size or colour needs its own price or photo, make it a separate product.
+- **A price per size** (for example a small and a large juice): give a size a `price`, like `"sizes": [{ "nameEn": "Small", "price": 350 }, { "nameEn": "Large", "price": 550 }]`, with `nameSi` too if you want Sinhala. That price **replaces** the product's own `price` for that size. A size with no `price` uses the product's `price`. The card then shows `From Rs. 350`, each choice in the list shows its price, and the price changes when the customer picks a size. Prices work on **sizes only**, not colours (a price on a colour is ignored and reported in the Console). The sales sheet counts one product, so enter the sale at the price you charged and note that stock is per product.
+- **Photos are optional.** A product with an empty `"image": ""` becomes a plain text card that shows its description. This suits menus.
+- Every order panel has an optional **Note for the shop** box ("no sugar", "gift wrap"). It goes into the message as `Note:`, like the name, and is never saved.
+- **Example for a food shop:** the folder `examples/juice-bar/` holds a ready-made `config.json` and `products.json` (a fictional juice bar with sizes and prices, and `orderTypes`). To try it, copy those two files over the ones in the main folder. It is sample data only; do not publish it as a real shop.
 
 The easiest way to edit `products.json` is `admin.html`: it gives you forms, checks your entries, and shows the complete new file with a **Copy** button. It never saves to a server; you paste the text into GitHub yourself.
 
@@ -104,6 +111,8 @@ Then open `http://localhost:8000` (and `/admin.html`, `/qr.html`). Press Ctrl+C 
 
 - The Sinhala text in the kit (interface words, the poster's "scan" line, the sales-sheet instructions and the owner guide) is a first draft. Have a Sinhala speaker check it.
 - Sample pictures are plain drawings marked "SAMPLE". Replace them for every real shop.
+- A price per size is a full price for that size. There are no add-ons (extra cheese, extra egg) and no different price for a colour yet; make those separate products for now.
+- The note box is one note for the whole order, not one note per item.
 - The sales sheet holds up to 200 items and 2,000 sales per file. Prices come from the Stock sheet, so changing a price also changes the figures of past months; save a copy of the file before you change prices.
 - Very old phones without `<dialog>` support get a simpler fallback panel (Escape and tapping outside close it) without full keyboard focus trapping.
 - Real-phone, slow-connection and Google Sheets checks must be done by hand (see the checklist).

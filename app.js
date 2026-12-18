@@ -54,10 +54,21 @@
       msgAddress: "ලිපිනය",
       sizeLabel: "ප්‍රමාණය",
       colourLabel: "වර්ණය",
-      chooseSize: "ප්‍රමාණය තෝරන්න",
-      chooseColour: "වර්ණය තෝරන්න",
+      chooseSize: "ප්‍රමාණය…",
+      chooseColour: "වර්ණය…",
       needSize: "කරුණාකර ප්‍රමාණය තෝරන්න.",
-      needColour: "කරුණාකර වර්ණය තෝරන්න."
+      needColour: "කරුණාකර වර්ණය තෝරන්න.",
+      priceFrom: "{price} සිට",
+      lblNote: "කඩේට සටහනක් (optional)",
+      lblWhen: "කවදාද අවශ්‍ය? (optional)",
+      whenHint: "උදා: අද හවස 6.30",
+      lblOrderType: "ඇණවුම ගන්නා ආකාරය",
+      type_pickup: "කඩෙන් ගන්නවා (Pickup)",
+      type_delivery: "ගෙදරටම ගෙන්වාගන්නවා (Delivery)",
+      type_dinein: "කඩේ ඉඳගෙන (Dine-in)",
+      msgType: "ඇණවුම් ආකාරය",
+      msgWhen: "වේලාව",
+      msgNote: "සටහන"
     },
     en: {
       add: "Add",
@@ -104,9 +115,23 @@
       chooseSize: "Choose size",
       chooseColour: "Choose colour",
       needSize: "Please choose a size.",
-      needColour: "Please choose a colour."
+      needColour: "Please choose a colour.",
+      priceFrom: "From {price}",
+      lblNote: "Note for the shop (optional)",
+      lblWhen: "When do you need it? (optional)",
+      whenHint: "e.g. today 6:30 pm",
+      lblOrderType: "How would you like your order?",
+      type_pickup: "Pickup",
+      type_delivery: "Delivery",
+      type_dinein: "Dine-in",
+      msgType: "Order type",
+      msgWhen: "When",
+      msgNote: "Note"
     }
   };
+
+  // Ways of getting the order that a shop can switch on in config.json ("orderTypes").
+  var ORDER_TYPES = ["pickup", "delivery", "dinein"];
 
   var state = {
     config: null,
@@ -114,6 +139,8 @@
     products: [],
     lang: "si",
     waOk: false,
+    orderTypes: [],   // from config.json "orderTypes" (empty = no pickup/delivery question)
+    orderType: "",    // the one the customer has chosen (not stored)
     cart: {},         // cart key (product id, or id~size~colour) -> quantity
     category: "all",  // selected category chip (not stored)
     query: ""         // search text (not stored)
@@ -177,16 +204,30 @@
 
   function cleanKey(s) { return String(s).replace(/[~"'\\<>]/g, "").trim(); }
 
-  // Accepts "M" or { "nameSi": "...", "nameEn": "..." } and returns [{ si, en, key }].
-  function normalizeOptions(list, label, pid) {
+  // Accepts "M" or { "nameSi": "...", "nameEn": "...", "price": 550 } and returns [{ si, en, key, price }].
+  // A price is allowed on sizes only. It is the full price of that size (it replaces the product price).
+  function normalizeOptions(list, label, pid, allowPrice) {
     var out = [], seen = {};
     if (list === undefined || list === null) return out;
     var where = "products.json (" + pid + ") " + label;
     if (!Array.isArray(list)) { warnOnce(where, where + " must be a list, like [\"S\", \"M\"]. It is ignored."); return out; }
     list.forEach(function (raw) {
       var si, en;
+      var price = null;
       if (typeof raw === "string" || typeof raw === "number") { si = en = String(raw); }
-      else if (raw && typeof raw === "object") { si = String(raw.nameSi || ""); en = String(raw.nameEn || ""); }
+      else if (raw && typeof raw === "object") {
+        si = String(raw.nameSi || ""); en = String(raw.nameEn || "");
+        if (raw.price !== undefined && raw.price !== null && raw.price !== "") {
+          var pr = Number(raw.price);
+          if (!allowPrice) {
+            warnOnce(where + "price" + (en || si), where + ": a price on \"" + (en || si) + "\" is ignored. Prices can only be given to sizes.");
+          } else if (!isFinite(pr) || pr < 0 || pr > 100000000) {
+            warnOnce(where + "badprice" + (en || si), where + ": the price of \"" + (en || si) + "\" must be a number like 550. The product's own price is used.");
+          } else {
+            price = Math.round(pr);
+          }
+        }
+      }
       else return;
       si = si.trim(); en = en.trim();
       if (!si && !en) return;
@@ -200,15 +241,16 @@
       if (!key || seen[key]) { warnOnce(where + key, where + ': "' + en + '" is empty or repeated and is ignored.'); return; }
       if (out.length >= MAX_OPTIONS) { warnOnce(where + "max", where + " has more than " + MAX_OPTIONS + " choices; the extra ones are ignored."); return; }
       seen[key] = true;
-      out.push({ si: si, en: en, key: key });
+      out.push({ si: si, en: en, key: key, price: price });
     });
     return out;
   }
 
   function prepareProducts() {
     state.products.forEach(function (p) {
-      p._sizes = normalizeOptions(p.sizes, "sizes", p.id);
-      p._colours = normalizeOptions(p.colours, "colours", p.id);
+      p._sizes = normalizeOptions(p.sizes, "sizes", p.id, true);
+      p._colours = normalizeOptions(p.colours, "colours", p.id, false);
+      p._priced = p._sizes.some(function (o) { return o.price !== null; });
     });
   }
 
@@ -235,6 +277,27 @@
     if (p._sizes.length) { size = findOption(p._sizes, parts[1] || ""); if (!size) return null; }
     if (p._colours.length) { colour = findOption(p._colours, parts[2] || ""); if (!colour) return null; }
     return { p: p, size: size, colour: colour };
+  }
+
+  // ---------- Prices (a size can have its own price) ----------
+  function basePrice(p) { return Math.round(Number(p.price) || 0); }
+  function sizePrice(p, size) { return size && size.price !== null ? size.price : basePrice(p); }
+  // Price of one item of a cart line (parsed with parseKey).
+  function unitPrice(v) { return sizePrice(v.p, v.size); }
+  function lowestPrice(p) {
+    var low = basePrice(p);
+    if (p._priced) {
+      low = Infinity;
+      p._sizes.forEach(function (o) { low = Math.min(low, sizePrice(p, o)); });
+    }
+    return low;
+  }
+  // "Rs. 350", or "From Rs. 350" when the sizes cost different amounts.
+  function priceText(p) {
+    if (!p._priced) return formatPrice(p.price);
+    var low = lowestPrice(p);
+    var differs = p._sizes.some(function (o) { return sizePrice(p, o) !== low; });
+    return differs ? t("priceFrom").replace("{price}", formatPrice(low)) : formatPrice(low);
   }
 
   function variantText(v) {
@@ -346,7 +409,7 @@
     var sum = 0;
     Object.keys(state.cart).forEach(function (id) {
       var v = parseKey(id);
-      if (v) sum += Math.round(Number(v.p.price) || 0) * state.cart[id];
+      if (v) sum += unitPrice(v) * state.cart[id];
     });
     return sum;
   }
@@ -385,7 +448,7 @@
       var p = v.p;
       n += 1;
       var qty = state.cart[id];
-      var line = Math.round(Number(p.price) || 0) * qty;
+      var line = unitPrice(v) * qty;
       var vt = variantText(v);
       lines.push(n + ") " + pick(p, "name") + (vt ? " \u2013 " + vt : "") + " x " + qty + " \u2014 " + formatPrice(line));
     });
@@ -395,9 +458,15 @@
     var name = oneLine($("inName").value);
     var phone = oneLine($("inPhone").value);
     var address = oneLine($("inAddress").value);
+    var when = oneLine($("inWhen").value);
+    var note = oneLine($("inNote").value);
+    var asksType = state.orderTypes.length > 0;
+    if (asksType) lines.push(L.msgType + ": " + L["type_" + state.orderType]);
     lines.push(L.msgName + ": " + (name || "______"));
     if (phone) lines.push(L.msgPhone + ": " + phone);
-    lines.push(L.msgAddress + ": " + (address || "______"));
+    if (addressWanted()) lines.push(L.msgAddress + ": " + (address || "______"));
+    if (asksType && when) lines.push(L.msgWhen + ": " + when);
+    if (note) lines.push(L.msgNote + ": " + note);
 
     return lines.join("\n");
   }
@@ -505,7 +574,8 @@
     img.decoding = "async";
     img.addEventListener("error", function () { img.style.visibility = "hidden"; });
     photoBtn.appendChild(img);
-    li.appendChild(photoBtn);
+    // A product with no photo (common on food menus) is a plain text card; its description shows on the card.
+    if (imgPath) li.appendChild(photoBtn); else li.className += " no-photo";
 
     if (p.badge === "new" || p.badge === "popular") {
       var badge = document.createElement("span");
@@ -522,9 +592,16 @@
     h.textContent = name;
     body.appendChild(h);
 
+    if (!imgPath && pick(p, "description")) {
+      var desc = document.createElement("p");
+      desc.className = "p-desc";
+      desc.textContent = pick(p, "description");
+      body.appendChild(desc);
+    }
+
     var price = document.createElement("p");
     price.className = "p-price";
-    price.textContent = formatPrice(p.price);
+    price.textContent = priceText(p);
     body.appendChild(price);
 
     if (p.available === false) {
@@ -538,8 +615,8 @@
     if (p.available !== false && hasOptions(p)) {
       var opts = document.createElement("div");
       opts.className = "p-opts";
-      if (p._sizes.length) { sizeSel = makeSelect(t("chooseSize"), p._sizes, t("sizeLabel") + ": " + name); opts.appendChild(sizeSel); }
-      if (p._colours.length) { colourSel = makeSelect(t("chooseColour"), p._colours, t("colourLabel") + ": " + name); opts.appendChild(colourSel); }
+      if (p._sizes.length) { sizeSel = makeSelect(t("chooseSize"), p._sizes, t("sizeLabel") + ": " + name, p); opts.appendChild(sizeSel); }
+      if (p._colours.length) { colourSel = makeSelect(t("chooseColour"), p._colours, t("colourLabel") + ": " + name, null); opts.appendChild(colourSel); }
       optWarn = document.createElement("p");
       optWarn.className = "opt-warn";
       optWarn.setAttribute("role", "alert");
@@ -549,6 +626,13 @@
       [sizeSel, colourSel].forEach(function (sel) {
         if (sel) sel.addEventListener("change", function () { optWarn.hidden = true; });
       });
+      // The price shown follows the chosen size.
+      if (sizeSel && p._priced) {
+        sizeSel.addEventListener("change", function () {
+          var chosen = findOption(p._sizes, sizeSel.value);
+          price.textContent = chosen ? formatPrice(sizePrice(p, chosen)) : priceText(p);
+        });
+      }
       body.appendChild(opts);
     }
 
@@ -581,7 +665,8 @@
     return li;
   }
 
-  function makeSelect(placeholder, options, ariaLabel) {
+  // priceOf: the product when the choices carry prices (sizes), so each choice shows its price.
+  function makeSelect(placeholder, options, ariaLabel, priceOf) {
     var sel = document.createElement("select");
     sel.className = "opt-select";
     sel.setAttribute("aria-label", ariaLabel);
@@ -592,7 +677,7 @@
     options.forEach(function (o) {
       var op = document.createElement("option");
       op.value = o.key;
-      op.textContent = optionLabel(o);
+      op.textContent = optionLabel(o) + (priceOf && priceOf._priced ? " \u2013 " + formatPrice(sizePrice(priceOf, o)) : "");
       sel.appendChild(op);
     });
     return sel;
@@ -710,10 +795,14 @@
     if (dlgPath) $("dlgImg").src = dlgPath; else $("dlgImg").removeAttribute("src");
     $("dlgImg").alt = name;
     $("dlgName").textContent = name;
-    $("dlgPrice").textContent = formatPrice(p.price);
+    $("dlgPrice").textContent = priceText(p);
     $("dlgDesc").textContent = pick(p, "description");
     var bits = [];
-    if (p._sizes && p._sizes.length) bits.push(t("sizeLabel") + ": " + p._sizes.map(optionLabel).join(", "));
+    if (p._sizes && p._sizes.length) {
+      bits.push(t("sizeLabel") + ": " + p._sizes.map(function (o) {
+        return optionLabel(o) + (p._priced ? " (" + formatPrice(sizePrice(p, o)) + ")" : "");
+      }).join(", "));
+    }
     if (p._colours && p._colours.length) bits.push(t("colourLabel") + ": " + p._colours.map(optionLabel).join(", "));
     $("dlgOpts").textContent = bits.join("  \u00b7  ");
     $("dlgOpts").hidden = bits.length === 0;
@@ -797,12 +886,71 @@
     $("lblName").textContent = t("lblName");
     $("lblPhone").textContent = t("lblPhone");
     $("lblAddress").textContent = t("lblAddress");
+    $("lblWhen").textContent = t("lblWhen");
+    $("inWhen").placeholder = t("whenHint");
+    $("lblNote").textContent = t("lblNote");
+    renderOrderTypes();
     var d = pick(c, "deliveryNote");
     var pay = pick(c, "paymentNote");
     $("deliveryNote").textContent = d;
     $("deliveryNote").hidden = !d;
     $("paymentNote").textContent = pay;
     $("paymentNote").hidden = !pay;
+  }
+
+  // ---------- Pickup / delivery / dine-in (only when the shop lists "orderTypes" in config.json) ----------
+  function prepareOrderTypes(cfg) {
+    var out = [], seen = {}, raw = cfg.orderTypes;
+    if (raw === undefined || raw === null) return out;
+    if (!Array.isArray(raw)) {
+      console.error("[Shop Kit] config.json problem: \"orderTypes\" must be a list, like [\"pickup\", \"delivery\"]. It is ignored.");
+      return out;
+    }
+    raw.forEach(function (k) {
+      k = String(k);
+      if (ORDER_TYPES.indexOf(k) === -1) {
+        warnOnce("ot:" + k, "config.json problem: \"orderTypes\" can only contain pickup, delivery and dinein. \"" + k + "\" is ignored.");
+        return;
+      }
+      if (!seen[k]) { seen[k] = true; out.push(k); }
+    });
+    return out;
+  }
+
+  // The address is asked only when it is needed: always if the shop has no order types, otherwise only for delivery.
+  function addressWanted() {
+    return state.orderTypes.length === 0 || state.orderType === "delivery";
+  }
+
+  function syncOrderFields() {
+    var asks = state.orderTypes.length > 0;
+    $("orderTypeBox").hidden = state.orderTypes.length < 2;   // one choice only: nothing to pick
+    $("fldWhen").hidden = !asks;
+    $("fldAddress").hidden = !addressWanted();
+  }
+
+  function renderOrderTypes() {
+    var list = $("orderTypeList");
+    while (list.firstChild) list.removeChild(list.firstChild);
+    $("lblOrderType").textContent = t("lblOrderType");
+    state.orderTypes.forEach(function (k) {
+      var label = document.createElement("label");
+      label.className = "ot-choice";
+      var input = document.createElement("input");
+      input.type = "radio";
+      input.name = "orderType";
+      input.value = k;
+      input.checked = state.orderType === k;
+      input.addEventListener("change", function () {
+        if (input.checked) { state.orderType = k; syncOrderFields(); updateSendButton(); }
+      });
+      var span = document.createElement("span");
+      span.textContent = t("type_" + k);
+      label.appendChild(input);
+      label.appendChild(span);
+      list.appendChild(label);
+    });
+    syncOrderFields();
   }
 
   function renderCartList(focusSel) {
@@ -841,7 +989,7 @@
 
       var unit = document.createElement("p");
       unit.className = "ci-unit";
-      unit.textContent = formatPrice(p.price);
+      unit.textContent = formatPrice(unitPrice(v));
       li.appendChild(unit);
 
       var row = document.createElement("div");
@@ -871,7 +1019,7 @@
 
       var line = document.createElement("span");
       line.className = "ci-line";
-      line.textContent = formatPrice(Math.round(Number(p.price) || 0) * qty);
+      line.textContent = formatPrice(unitPrice(v) * qty);
 
       var rem = document.createElement("button");
       rem.type = "button";
@@ -1002,7 +1150,7 @@
     document.addEventListener("keydown", function (e) {
       if ((e.key === "Escape" || e.key === "Esc") && legacyDialog) closeDialog(legacyDialog);
     });
-    ["inName", "inPhone", "inAddress"].forEach(function (id) {
+    ["inName", "inPhone", "inAddress", "inWhen", "inNote"].forEach(function (id) {
       $(id).addEventListener("input", updateSendButton);
     });
     $("sendBtn").addEventListener("click", function (e) {
@@ -1026,6 +1174,8 @@
         state.lang = cfg.defaultLanguage === "en" ? "en" : "si";
       }
       validateConfig(cfg);
+      state.orderTypes = prepareOrderTypes(cfg);
+      state.orderType = state.orderTypes[0] || "";
       applyColor(cfg);
       renderShopInfo();
       setMetaFromConfig(cfg);

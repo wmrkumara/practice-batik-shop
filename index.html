@@ -95,6 +95,10 @@
 
       <div id="customerBox" class="customer-box">
         <p id="optionalNote" class="optional-note"></p>
+        <fieldset id="orderTypeBox" class="order-type" hidden>
+          <legend id="lblOrderType"></legend>
+          <div id="orderTypeList"></div>
+        </fieldset>
         <label class="field">
           <span id="lblName"></span>
           <input id="inName" type="text" maxlength="60" autocomplete="off">
@@ -103,9 +107,17 @@
           <span id="lblPhone"></span>
           <input id="inPhone" type="tel" maxlength="20" autocomplete="off">
         </label>
-        <label class="field">
+        <label class="field" id="fldAddress">
           <span id="lblAddress"></span>
           <textarea id="inAddress" rows="3" maxlength="200" autocomplete="off"></textarea>
+        </label>
+        <label class="field" id="fldWhen" hidden>
+          <span id="lblWhen"></span>
+          <input id="inWhen" type="text" maxlength="60" autocomplete="off">
+        </label>
+        <label class="field">
+          <span id="lblNote"></span>
+          <textarea id="inNote" rows="2" maxlength="200" autocomplete="off"></textarea>
         </label>
       </div>
 

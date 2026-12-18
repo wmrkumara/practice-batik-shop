@@ -121,40 +121,62 @@
   // ---------- Sizes and colours (optional choices on a product) ----------
   var MAX_OPTIONS = 12, MAX_OPTION_LENGTH = 30;
 
-  // List from products.json -> one line of text, for example: S, M, L   or   රතු (Red) | Red, Blue
+  // List from products.json -> one line of text, for example: S, M, L   or   රතු (Red) | Red, Blue   or   Small = 350, Large = 550
   function optionsToText(list) {
     if (!Array.isArray(list)) return "";
     return list.map(function (o) {
       if (o && typeof o === "object") {
         var si = String(o.nameSi || ""), en = String(o.nameEn || "");
-        return si && en && si !== en ? si + " | " + en : (en || si);
+        var name = si && en && si !== en ? si + " | " + en : (en || si);
+        var hasPrice = o.price !== undefined && o.price !== null && o.price !== "";
+        return name && hasPrice ? name + " = " + o.price : name;
       }
       return String(o);
     }).filter(Boolean).join(", ");
   }
 
-  // One line of text -> list for products.json: "S, M" -> ["S","M"]; "රතු | Red" -> { nameSi, nameEn }
+  // One line of text -> list for products.json:
+  //   "S, M" -> ["S","M"];  "රතු | Red" -> { nameSi, nameEn };  "Large = 550" -> { nameEn: "Large", price: 550 }
   function textToOptions(text) {
     var out = [];
     String(text || "").split(",").forEach(function (part) {
       part = part.trim();
       if (!part) return;
+      var price = null;
+      var eq = part.lastIndexOf("=");
+      if (eq !== -1) {
+        var priceText = part.slice(eq + 1).trim();
+        part = part.slice(0, eq).trim();
+        price = /^\d+$/.test(priceText) ? Number(priceText) : priceText;   // a non-number is reported by checkOptions
+      }
       var bar = part.indexOf("|");
-      if (bar === -1) { out.push(part); return; }
-      var si = part.slice(0, bar).trim(), en = part.slice(bar + 1).trim();
-      if (si && en) out.push({ nameSi: si, nameEn: en }); else out.push(si || en);
+      var item;
+      if (bar === -1) item = part;
+      else {
+        var si = part.slice(0, bar).trim(), en = part.slice(bar + 1).trim();
+        item = si && en ? { nameSi: si, nameEn: en } : (si || en);
+      }
+      if (price !== null) {
+        if (typeof item === "string") item = { nameEn: item, price: price };
+        else item.price = price;
+      }
+      out.push(item);
     });
     return out;
   }
 
   function optionKey(o) { return String(typeof o === "string" ? o : (o.nameEn || o.nameSi)).replace(/[~"'\\<>]/g, "").trim(); }
 
-  function checkOptions(m, label, text) {
+  function checkOptions(m, label, text, allowPrice) {
     var list = textToOptions(text), seen = {};
     if (list.length > MAX_OPTIONS) addMsg(m, "err", label + ": at most " + MAX_OPTIONS + " choices (you have " + list.length + ").");
     list.forEach(function (o) {
-      var shown = typeof o === "string" ? o : o.nameSi + " | " + o.nameEn;
-      var long = typeof o === "string" ? o.length : Math.max(o.nameSi.length, o.nameEn.length);
+      var shown = typeof o === "string" ? o : (o.nameSi ? o.nameSi + " | " : "") + (o.nameEn || "");
+      var long = typeof o === "string" ? o.length : Math.max((o.nameSi || "").length, (o.nameEn || "").length);
+      if (typeof o === "object" && o.price !== undefined) {
+        if (!allowPrice) addMsg(m, "err", label + ": prices (=) can only be given to sizes, not colours (\"" + shown + "\").");
+        else if (typeof o.price !== "number") addMsg(m, "err", label + ": the price of \"" + shown + "\" must be a whole number, like Large = 550.");
+      }
       if (long > MAX_OPTION_LENGTH) addMsg(m, "err", label + ": \"" + shown + "\" is longer than " + MAX_OPTION_LENGTH + " letters.");
       var k = optionKey(o);
       if (!k) addMsg(m, "err", label + ": a choice is empty.");
@@ -431,7 +453,7 @@
           field("Badge", badge)
         ]),
         h("div", { "class": "grid2" }, [
-          field("Sizes (optional): S, M, L", textInput(p.sizesText, function (v) { p.sizesText = v; refresh(); }, { autocomplete: "off" })),
+          field("Sizes (optional): S, M, L  or with prices: Small = 350, Large = 550", textInput(p.sizesText, function (v) { p.sizesText = v; refresh(); }, { autocomplete: "off" })),
           field("Colours (optional): Red, Blue  or  \u0dbb\u0dad\u0dd4 | Red, \u0db1\u0dd2\u0dbd\u0dca | Blue", textInput(p.coloursText, function (v) { p.coloursText = v; refresh(); }, { autocomplete: "off" }))
         ]),
         field("Image path (for example images/p001.webp)", textInput(p.image, function (v) { p.image = v.trim(); refresh(); }, { autocomplete: "off" })),
@@ -519,8 +541,8 @@
         }
       }
       if (!p.descriptionSi && !p.descriptionEn) addMsg(m, "warn", "No description.");
-      checkOptions(m, "Sizes", p.sizesText);
-      checkOptions(m, "Colours", p.coloursText);
+      checkOptions(m, "Sizes", p.sizesText, true);
+      checkOptions(m, "Colours", p.coloursText, false);
       res.prods.push(m);
     });
 

@@ -1,0 +1,21 @@
+{
+  "shopNameSi": "පුහුණු බටික් කඩේ",
+  "shopNameEn": "Practice Batik Shop",
+  "taglineSi": "පුහුණුවීම සඳහා පමණි",
+  "taglineEn": "Practice shop, not a real business",
+  "whatsappNumber": "94701500743",
+  "primaryColor": "#1f5f4a",
+  "defaultLanguage": "si",
+  "currencyLabel": "Rs.",
+  "address": "Practice Road, Colombo (not a real address)",
+  "mapLink": "",
+  "openingHours": "Mon–Sat 9:00 am – 6:00 pm",
+  "aboutSi": "මෙය පුහුණුවීම සඳහා හදපු කඩයක්. සැබෑ භාණ්ඩ විකුණන්නේ නැහැ.",
+  "aboutEn": "This is a practice shop. It does not sell real products.",
+  "deliveryNoteSi": "බෙදාහැරීමේ ගාස්තු ඇණවුම තහවුරු කරද්දී කියනවා.",
+  "deliveryNoteEn": "Delivery charges are confirmed when we confirm the order.",
+  "paymentNoteSi": "ගෙවීම: භාණ්ඩය භාරගන්නා විට මුදල් ගෙවීම (COD) හෝ බැංකු හුවමාරුව.",
+  "paymentNoteEn": "Payment: cash on delivery or bank transfer.",
+  "logo": "",
+  "siteUrl": "https://wmrkumara.github.io/practice-batik-shop/"
+}

@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Products helper (admin)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f1ec; color: #222; font: 16px/1.5 system-ui, "Segoe UI", Roboto, "Noto Sans Sinhala", "Iskoola Pota", sans-serif; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 12px; }
+  h1 { font-size: 1.4rem; margin: 8px 0; }
+  h2 { font-size: 1.15rem; margin: 0 0 8px; }
+  section { background: #fff; border: 1px solid #ddd6cc; border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+  p { margin: 6px 0; }
+  .hint { color: #555; font-size: 0.9rem; }
+  label { display: block; font-size: 0.9rem; margin: 6px 0 2px; }
+  input[type=text], select, textarea { width: 100%; min-height: 40px; padding: 6px 8px; border: 1px solid #8f8a84; border-radius: 6px; font: inherit; background: #fff; }
+  textarea { font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; }
+  button { min-height: 40px; padding: 0 14px; border: 1px solid #8a3b12; border-radius: 6px; background: #fff; color: #8a3b12; font: inherit; font-weight: 600; cursor: pointer; }
+  button.primary { background: #8a3b12; color: #fff; }
+  button.danger { border-color: #9a1c10; color: #9a1c10; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 10px; }
+  @media (max-width: 600px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+  .item { border: 1px solid #ddd6cc; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; background: #fcfbf9; }
+  .item-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; flex-wrap: wrap; }
+  .msgs { margin-top: 6px; }
+  .err { color: #8f1a0e; background: #fdecea; border-radius: 6px; padding: 3px 8px; margin: 3px 0; font-size: 0.9rem; }
+  .warn { color: #5a4300; background: #fff4d6; border-radius: 6px; padding: 3px 8px; margin: 3px 0; font-size: 0.9rem; }
+  .ok { color: #14602a; background: #e6f4ea; border-radius: 6px; padding: 3px 8px; margin: 3px 0; }
+  .check { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .check input { width: 22px; height: 22px; }
+  #out { min-height: 260px; }
+  .summary { font-weight: 700; margin: 6px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Products helper</h1>
+  <p class="hint">This page only builds the text of <b>products.json</b> for you. It does not save anything to a server. When you are happy, press <b>Copy</b> at the bottom and paste into GitHub (open <code>products.json</code> &rarr; edit &rarr; Ctrl+A &rarr; Delete &rarr; paste &rarr; Commit).</p>
+
+  <section id="secLoad">
+    <h2>1. Start from your current products.json</h2>
+    <p id="loadStatus" class="hint">Looking for products.json next to this page&hellip;</p>
+    <p class="hint">If it did not load (this happens when you open the file by double-click), choose the file, or paste its text below, or start empty.</p>
+    <div class="row">
+      <input type="file" id="fileIn" accept=".json,application/json" aria-label="Choose products.json from your computer">
+      <button type="button" id="startEmpty">Start with an empty list</button>
+    </div>
+    <label for="pasteBox">Or paste the text of products.json here</label>
+    <textarea id="pasteBox" rows="4"></textarea>
+    <div class="row"><button type="button" id="loadPaste">Load pasted text</button></div>
+    <div id="loadMsgs" class="msgs"></div>
+  </section>
+
+  <div id="editor" hidden>
+    <section>
+      <h2>2. Your image files</h2>
+      <p class="hint">Type one image path per line, exactly as it will be written in products.json, for example <code>images/p001.webp</code>. You can add the size in KB after it, like <code>images/p001.webp 45</code>. Or press the button to choose the real picture files and I will read their names and sizes (the files are not uploaded anywhere).</p>
+      <textarea id="imgList" rows="5" aria-label="List of image paths"></textarea>
+      <div class="row">
+        <input type="file" id="imgFiles" accept="image/*" multiple aria-label="Choose picture files to read their size">
+      </div>
+      <div id="imgMsgs" class="msgs"></div>
+    </section>
+
+    <section>
+      <h2>3. Categories</h2>
+      <div id="catList"></div>
+      <div class="row"><button type="button" id="addCat">+ Add category</button></div>
+      <p class="hint">The <b>id</b> is a short code (letters, numbers, - or _), unique, with no spaces. If you change an id, products using it are updated automatically.</p>
+    </section>
+
+    <section>
+      <h2>4. Products</h2>
+      <div id="prodList"></div>
+      <div class="row"><button type="button" id="addProd">+ Add product</button></div>
+      <p class="hint">Price is a whole number of rupees, with no commas. Out of stock = untick &ldquo;In stock&rdquo;.</p>
+    </section>
+
+    <section>
+      <h2>5. New products.json</h2>
+      <p id="summary" class="summary"></p>
+      <div id="allMsgs" class="msgs"></div>
+      <textarea id="out" readonly aria-label="The complete new products.json text"></textarea>
+      <div class="row">
+        <button type="button" class="primary" id="copyBtn">Copy</button>
+        <span id="copyMsg" role="status"></span>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var MAX_IMG_KB = 80;
+  var ID_RE = /^[A-Za-z0-9_-]+$/;
+  var data = { categories: [], products: [] };
+  var imgSizes = {};        // path -> KB (number) or null when unknown
+  var catMsgEls = [], prodMsgEls = [];
+
+  function $(id) { return document.getElementById(id); }
+
+  // Small helper to build elements safely (no innerHTML with user text).
+  function h(tag, attrs, children) {
+    var el = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === "text") el.textContent = attrs[k];
+      else el.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) { if (c) el.appendChild(c); });
+    return el;
+  }
+  function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+
+  // ---------- Loading ----------
+  function normalise(obj) {
+    if (!obj || typeof obj !== "object") throw new Error("This is not a products.json object.");
+    var cats = Array.isArray(obj.categories) ? obj.categories : [];
+    var prods = Array.isArray(obj.products) ? obj.products : [];
+    data.categories = cats.map(function (c) {
+      return { id: String(c.id || ""), nameSi: String(c.nameSi || ""), nameEn: String(c.nameEn || "") };
+    });
+    data.products = prods.map(function (p) {
+      return {
+        id: String(p.id || ""),
+        nameSi: String(p.nameSi || ""),
+        nameEn: String(p.nameEn || ""),
+        price: p.price === undefined || p.price === null ? "" : String(p.price),
+        category: String(p.category || ""),
+        image: String(p.image || ""),
+        descriptionSi: String(p.descriptionSi || ""),
+        descriptionEn: String(p.descriptionEn || ""),
+        available: p.available !== false,
+        badge: p.badge === "new" || p.badge === "popular" ? p.badge : ""
+      };
+    });
+  }
+
+  function startEditor(obj) {
+    normalise(obj);
+    // Pre-fill the image list with every image path already used.
+    var lines = [];
+    data.products.forEach(function (p) {
+      if (p.image && lines.indexOf(p.image) === -1) lines.push(p.image);
+    });
+    $("imgList").value = lines.join("\n");
+    $("editor").hidden = false;
+    renderCategories();
+    renderProducts();
+    refresh();
+  }
+
+  function showLoadMsg(text, cls) {
+    clear($("loadMsgs"));
+    $("loadMsgs").appendChild(h("div", { "class": cls, text: text }));
+  }
+
+  function tryText(text) {
+    try {
+      startEditor(JSON.parse(text));
+      showLoadMsg("Loaded " + data.categories.length + " categories and " + data.products.length + " products.", "ok");
+    } catch (e) {
+      showLoadMsg("I could not read that text: " + e.message, "err");
+    }
+  }
+
+  $("fileIn").addEventListener("change", function () {
+    var f = $("fileIn").files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () { tryText(String(r.result)); };
+    r.onerror = function () { showLoadMsg("I could not read that file.", "err"); };
+    r.readAsText(f);
+  });
+  $("loadPaste").addEventListener("click", function () { tryText($("pasteBox").value); });
+  $("startEmpty").addEventListener("click", function () {
+    startEditor({ categories: [], products: [] });
+    showLoadMsg("Started with an empty list.", "ok");
+  });
+
+  // Try to load products.json automatically (works on GitHub Pages or a local server).
+  (function autoLoad() {
+    if (location.protocol === "file:") {
+      $("loadStatus").textContent = "Opened from a file on your computer, so I cannot read products.json by myself. Please use one of the options below.";
+      return;
+    }
+    fetch("products.json").then(function (res) {
+      if (!res.ok) throw new Error("status " + res.status);
+      return res.text();
+    }).then(function (text) {
+      $("loadStatus").textContent = "Found products.json next to this page and loaded it.";
+      tryText(text);
+    }).catch(function () {
+      $("loadStatus").textContent = "I could not find products.json next to this page. Please use one of the options below.";
+    });
+  })();
+
+  // ---------- Image list ----------
+  function parseImgList() {
+    imgSizes = {};
+    $("imgList").value.split(/\r?\n/).forEach(function (line) {
+      var s = line.trim();
+      if (!s) return;
+      var m = s.match(/^(\S+?)[\s,]+(\d+(?:\.\d+)?)\s*(?:kb)?$/i);
+      if (m) imgSizes[m[1]] = parseFloat(m[2]);
+      else imgSizes[s] = null;
+    });
+  }
+
+  $("imgList").addEventListener("input", refresh);
+  $("imgFiles").addEventListener("change", function () {
+    var files = [].slice.call($("imgFiles").files);
+    parseImgList();
+    files.forEach(function (f) {
+      imgSizes["images/" + f.name] = Math.round(f.size / 102.4) / 10;
+    });
+    var lines = Object.keys(imgSizes).map(function (k) { return imgSizes[k] === null ? k : k + " " + imgSizes[k]; });
+    $("imgList").value = lines.join("\n");
+    refresh();
+  });
+
+  // ---------- Rendering: categories ----------
+  function field(label, input) {
+    var l = h("label", null, [h("span", { text: label }), input]);
+    return l;
+  }
+  function textInput(value, onInput, attrs) {
+    var i = h("input", Object.assign({ type: "text" }, attrs || {}));
+    i.value = value;
+    i.addEventListener("input", function () { onInput(i.value); });
+    return i;
+  }
+
+  function moveItem(arr, i, d) {
+    var j = i + d;
+    if (j < 0 || j >= arr.length) return;
+    var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+
+  function renderCategories() {
+    var box = $("catList");
+    clear(box);
+    catMsgEls = [];
+    data.categories.forEach(function (c, i) {
+      var msgs = h("div", { "class": "msgs" });
+      catMsgEls.push(msgs);
+
+      var up = h("button", { type: "button", text: "\u2191", "aria-label": "Move category up" });
+      var down = h("button", { type: "button", text: "\u2193", "aria-label": "Move category down" });
+      var del = h("button", { type: "button", "class": "danger", text: "Delete" });
+      up.disabled = i === 0;
+      down.disabled = i === data.categories.length - 1;
+      up.addEventListener("click", function () { moveItem(data.categories, i, -1); renderCategories(); refresh(); });
+      down.addEventListener("click", function () { moveItem(data.categories, i, 1); renderCategories(); refresh(); });
+      del.addEventListener("click", function () {
+        var used = data.products.filter(function (p) { return p.category === c.id; }).length;
+        var q = "Delete category \"" + (c.nameEn || c.nameSi || c.id) + "\"?" + (used ? " " + used + " product(s) use it and will need a new category." : "");
+        if (!window.confirm(q)) return;
+        data.categories.splice(i, 1);
+        renderCategories(); renderProducts(); refresh();
+      });
+
+      var idIn = textInput(c.id, function (v) {
+        var old = c.id;
+        c.id = v.trim();
+        data.products.forEach(function (p) { if (p.category === old) p.category = c.id; });
+        refreshCategorySelects();
+        refresh();
+      }, { autocomplete: "off" });
+
+      var item = h("div", { "class": "item" }, [
+        h("div", { "class": "item-head" }, [
+          h("span", { text: "Category " + (i + 1) }),
+          h("span", { "class": "row", style: "margin:0" }, [up, down, del])
+        ]),
+        h("div", { "class": "grid3" }, [
+          field("Id (short code)", idIn),
+          field("Name in Sinhala", textInput(c.nameSi, function (v) { c.nameSi = v; refreshCategorySelects(); refresh(); })),
+          field("Name in English", textInput(c.nameEn, function (v) { c.nameEn = v; refreshCategorySelects(); refresh(); }))
+        ]),
+        msgs
+      ]);
+      box.appendChild(item);
+    });
+  }
+
+  $("addCat").addEventListener("click", function () {
+    data.categories.push({ id: nextId(data.categories, "cat", 1), nameSi: "", nameEn: "" });
+    renderCategories(); renderProducts(); refresh();
+  });
+
+  function nextId(list, prefix, pad) {
+    var n = list.length + 1, id;
+    do {
+      id = prefix + (pad ? String(n) : n);
+      if (prefix === "p") id = "p" + ("000" + n).slice(-3);
+      n++;
+    } while (list.some(function (x) { return x.id === id; }));
+    return id;
+  }
+
+  // ---------- Rendering: products ----------
+  var selects = [];
+
+  function fillSelect(sel, value) {
+    clear(sel);
+    sel.appendChild(h("option", { value: "", text: "\u2014 choose \u2014" }));
+    data.categories.forEach(function (c) {
+      sel.appendChild(h("option", { value: c.id, text: (c.nameEn || c.nameSi || c.id) + " (" + c.id + ")" }));
+    });
+    // Keep an unknown value visible so the error can be seen and fixed.
+    if (value && !data.categories.some(function (c) { return c.id === value; })) {
+      sel.appendChild(h("option", { value: value, text: value + " (missing!)" }));
+    }
+    sel.value = value;
+  }
+
+  function refreshCategorySelects() {
+    selects.forEach(function (o) { fillSelect(o.sel, o.p.category); });
+  }
+
+  function renderProducts() {
+    var box = $("prodList");
+    clear(box);
+    prodMsgEls = [];
+    selects = [];
+    data.products.forEach(function (p, i) {
+      var msgs = h("div", { "class": "msgs" });
+      prodMsgEls.push(msgs);
+
+      var up = h("button", { type: "button", text: "\u2191", "aria-label": "Move product up" });
+      var down = h("button", { type: "button", text: "\u2193", "aria-label": "Move product down" });
+      var del = h("button", { type: "button", "class": "danger", text: "Delete" });
+      up.disabled = i === 0;
+      down.disabled = i === data.products.length - 1;
+      up.addEventListener("click", function () { moveItem(data.products, i, -1); renderProducts(); refresh(); });
+      down.addEventListener("click", function () { moveItem(data.products, i, 1); renderProducts(); refresh(); });
+      del.addEventListener("click", function () {
+        if (!window.confirm("Delete product \"" + (p.nameEn || p.nameSi || p.id) + "\"?")) return;
+        data.products.splice(i, 1);
+        renderProducts(); refresh();
+      });
+
+      var sel = h("select");
+      fillSelect(sel, p.category);
+      sel.addEventListener("change", function () { p.category = sel.value; refresh(); });
+      selects.push({ sel: sel, p: p });
+
+      var badge = h("select");
+      [["", "No badge"], ["new", "New"], ["popular", "Popular"]].forEach(function (o) {
+        badge.appendChild(h("option", { value: o[0], text: o[1] }));
+      });
+      badge.value = p.badge;
+      badge.addEventListener("change", function () { p.badge = badge.value; refresh(); });
+
+      var avail = h("input", { type: "checkbox", id: "av" + i });
+      avail.checked = p.available;
+      avail.addEventListener("change", function () { p.available = avail.checked; refresh(); });
+
+      var descSi = h("textarea", { rows: "2" }); descSi.value = p.descriptionSi;
+      descSi.addEventListener("input", function () { p.descriptionSi = descSi.value; refresh(); });
+      var descEn = h("textarea", { rows: "2" }); descEn.value = p.descriptionEn;
+      descEn.addEventListener("input", function () { p.descriptionEn = descEn.value; refresh(); });
+
+      var item = h("div", { "class": "item" }, [
+        h("div", { "class": "item-head" }, [
+          h("span", { text: "Product " + (i + 1) }),
+          h("span", { "class": "row", style: "margin:0" }, [up, down, del])
+        ]),
+        h("div", { "class": "grid3" }, [
+          field("Id (unique)", textInput(p.id, function (v) { p.id = v.trim(); refresh(); }, { autocomplete: "off" })),
+          field("Name in Sinhala", textInput(p.nameSi, function (v) { p.nameSi = v; refresh(); })),
+          field("Name in English", textInput(p.nameEn, function (v) { p.nameEn = v; refresh(); }))
+        ]),
+        h("div", { "class": "grid3" }, [
+          field("Price (whole rupees)", textInput(p.price, function (v) { p.price = v.trim(); refresh(); }, { inputmode: "numeric", autocomplete: "off" })),
+          field("Category", sel),
+          field("Badge", badge)
+        ]),
+        field("Image path (for example images/p001.webp)", textInput(p.image, function (v) { p.image = v.trim(); refresh(); }, { autocomplete: "off" })),
+        h("div", { "class": "grid2" }, [
+          field("Description in Sinhala", descSi),
+          field("Description in English", descEn)
+        ]),
+        h("div", { "class": "check" }, [avail, h("label", { "for": "av" + i, text: "In stock (untick = shows \u201cOut of stock\u201d)", style: "margin:0" })]),
+        msgs
+      ]);
+      box.appendChild(item);
+    });
+  }
+
+  $("addProd").addEventListener("click", function () {
+    data.products.push({
+      id: nextId(data.products, "p", 3), nameSi: "", nameEn: "", price: "",
+      category: data.categories.length ? data.categories[0].id : "",
+      image: "", descriptionSi: "", descriptionEn: "", available: true, badge: ""
+    });
+    renderProducts(); refresh();
+    var cards = $("prodList").children;
+    if (cards.length) cards[cards.length - 1].scrollIntoView({ block: "center" });
+  });
+
+  // ---------- Validation ----------
+  function addMsg(list, cls, text) { list.push({ cls: cls, text: text }); }
+
+  function validate() {
+    parseImgList();
+    var res = { cats: [], prods: [], img: [], all: [], errors: 0, warnings: 0 };
+    var haveList = Object.keys(imgSizes).length > 0;
+
+    var catIds = {};
+    data.categories.forEach(function (c) { if (c.id) catIds[c.id] = (catIds[c.id] || 0) + 1; });
+
+    data.categories.forEach(function (c, i) {
+      var m = [];
+      if (!c.id) addMsg(m, "err", "Id is empty.");
+      else if (!ID_RE.test(c.id)) addMsg(m, "err", "Id may only use letters, numbers, - and _ (no spaces).");
+      else if (catIds[c.id] > 1) addMsg(m, "err", "This id is used by another category. Ids must be unique.");
+      if (!c.nameSi && !c.nameEn) addMsg(m, "err", "Give the category a name (Sinhala or English).");
+      else if (!c.nameSi || !c.nameEn) addMsg(m, "warn", "Only one language has a name. The other language will show the same name.");
+      if (c.id && !data.products.some(function (p) { return p.category === c.id; })) {
+        addMsg(m, "warn", "No products use this category yet, so it will not show on the shop page.");
+      }
+      res.cats.push(m);
+    });
+
+    var prodIds = {};
+    data.products.forEach(function (p) { if (p.id) prodIds[p.id] = (prodIds[p.id] || 0) + 1; });
+    var bigImages = {};
+
+    data.products.forEach(function (p, i) {
+      var m = [];
+      if (!p.id) addMsg(m, "err", "Id is empty.");
+      else if (!ID_RE.test(p.id)) addMsg(m, "err", "Id may only use letters, numbers, - and _ (no spaces).");
+      else if (prodIds[p.id] > 1) addMsg(m, "err", "This id is used by another product. Ids must be unique.");
+
+      if (!p.nameSi && !p.nameEn) addMsg(m, "err", "Give the product a name (Sinhala or English).");
+      else if (!p.nameSi || !p.nameEn) addMsg(m, "warn", "Only one language has a name. The other language will show the same name.");
+
+      if (p.price === "") addMsg(m, "err", "Price is empty.");
+      else if (!/^\d+$/.test(p.price)) addMsg(m, "err", "Price must be a whole number like 4500 (no commas, no Rs., no decimals).");
+      else if (Number(p.price) === 0) addMsg(m, "warn", "Price is 0.");
+
+      if (!p.category) addMsg(m, "err", "Choose a category.");
+      else if (!catIds[p.category]) addMsg(m, "err", "The category \"" + p.category + "\" does not exist in your category list.");
+
+      if (!p.image) {
+        addMsg(m, "warn", "No image path. The card will show an empty picture.");
+      } else {
+        if (haveList && !Object.prototype.hasOwnProperty.call(imgSizes, p.image)) {
+          addMsg(m, "err", "\"" + p.image + "\" is not in your image list (section 2). Check the spelling, or add it to the list.");
+        }
+        if (!/^images\/[^:\\]+$/.test(p.image) || p.image.indexOf("..") !== -1 || p.image.indexOf("//") !== -1) {
+          addMsg(m, "err", "The image path must be a file inside the images folder, like images/p001.webp (no http://, no ../). Other paths are blocked on the shop page.");
+        }
+        if (!/\.webp$/i.test(p.image)) addMsg(m, "warn", "This image is not .webp. WebP files are smaller and faster.");
+        var kb = imgSizes[p.image];
+        if (typeof kb === "number" && kb > MAX_IMG_KB) {
+          addMsg(m, "warn", "This image is " + kb + " KB. Please make it smaller than " + MAX_IMG_KB + " KB so the page loads fast.");
+          bigImages[p.image] = kb;
+        }
+      }
+      if (!p.descriptionSi && !p.descriptionEn) addMsg(m, "warn", "No description.");
+      res.prods.push(m);
+    });
+
+    if (!haveList && data.products.some(function (p) { return p.image; })) {
+      addMsg(res.img, "warn", "Your image list is empty, so I cannot check the image paths or sizes. Type the list or choose the picture files.");
+    }
+    Object.keys(imgSizes).forEach(function (k) {
+      if (typeof imgSizes[k] === "number" && imgSizes[k] > MAX_IMG_KB && !bigImages[k]) {
+        addMsg(res.img, "warn", k + " is " + imgSizes[k] + " KB (over " + MAX_IMG_KB + " KB).");
+      }
+    });
+    if (!data.products.length) addMsg(res.all, "warn", "There are no products yet.");
+
+    function count(list) { list.forEach(function (x) { if (x.cls === "err") res.errors++; else res.warnings++; }); }
+    res.cats.forEach(count); res.prods.forEach(count); count(res.img); count(res.all);
+    return res;
+  }
+
+  function paint(el, list) {
+    clear(el);
+    list.forEach(function (x) { el.appendChild(h("div", { "class": x.cls, text: x.text })); });
+  }
+
+  // ---------- Output ----------
+  function buildJson() {
+    var out = {
+      categories: data.categories.map(function (c) { return { id: c.id, nameSi: c.nameSi, nameEn: c.nameEn }; }),
+      products: data.products.map(function (p) {
+        return {
+          id: p.id, nameSi: p.nameSi, nameEn: p.nameEn,
+          price: /^\d+$/.test(p.price) ? Number(p.price) : p.price,
+          category: p.category, image: p.image,
+          descriptionSi: p.descriptionSi, descriptionEn: p.descriptionEn,
+          available: !!p.available, badge: p.badge
+        };
+      })
+    };
+    return JSON.stringify(out, null, 2) + "\n";
+  }
+
+  var lastErrors = 0;
+  function refresh() {
+    var v = validate();
+    v.cats.forEach(function (m, i) { if (catMsgEls[i]) paint(catMsgEls[i], m); });
+    v.prods.forEach(function (m, i) { if (prodMsgEls[i]) paint(prodMsgEls[i], m); });
+    paint($("imgMsgs"), v.img);
+    paint($("allMsgs"), v.all);
+    $("out").value = buildJson();
+    lastErrors = v.errors;
+    var s = $("summary");
+    s.textContent = data.categories.length + " categories, " + data.products.length + " products \u2014 " +
+      (v.errors ? v.errors + " problem(s) to fix" : "no problems") + (v.warnings ? ", " + v.warnings + " warning(s)" : "") + ".";
+    s.className = "summary " + (v.errors ? "err" : "ok");
+    $("copyMsg").textContent = "";
+  }
+
+  // ---------- Copy ----------
+  $("copyBtn").addEventListener("click", function () {
+    var msg = $("copyMsg");
+    if (lastErrors) {
+      msg.textContent = "Please fix the " + lastErrors + " problem(s) in red first, then copy.";
+      msg.className = "err";
+      return;
+    }
+    var text = $("out").value;
+    function done() { msg.textContent = "Copied! Now paste it into products.json on GitHub."; msg.className = "ok"; }
+    function fallback() {
+      $("out").focus(); $("out").select();
+      try { if (document.execCommand("copy")) { done(); return; } } catch (e) { /* ignore */ }
+      msg.textContent = "I selected the text. Press Ctrl+C to copy it."; msg.className = "warn";
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
+  });
+})();
+</script>
+</body>
+</html>

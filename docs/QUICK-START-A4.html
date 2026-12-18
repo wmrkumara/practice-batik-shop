@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Quick Start (A4): WhatsApp Shop Kit</title>
+<style>
+  @page { size: A4 portrait; margin: 10mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #222; background: #fff; font-family: system-ui, "Segoe UI", Roboto, "Noto Sans Sinhala", "Iskoola Pota", sans-serif; font-size: 10pt; line-height: 1.36; }
+  .page { width: 190mm; margin: 0 auto; }
+  h1 { margin: 0 0 2mm; padding: 3mm 4mm; background: #8a3b12; color: #fff; font-size: 15pt; border-radius: 2mm; }
+  h1 small { font-size: 9.5pt; font-weight: 400; opacity: 0.95; }
+  h1 code { background: transparent; color: #fff; font-weight: 700; }
+  h2 { margin: 3mm 0 1mm; font-size: 10.5pt; color: #8a3b12; }
+  .edit { border: 1.5px solid #8a3b12; border-radius: 2mm; padding: 2mm 3mm; background: #fbf3ea; margin: 0 0 2mm; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { border: 1px solid #d8cfc4; padding: 1.2mm 2mm; vertical-align: top; text-align: left; }
+  th { background: #f3e2d0; font-size: 9.5pt; }
+  td.n { width: 7mm; text-align: center; font-weight: 700; color: #8a3b12; }
+  td.t { width: 16mm; white-space: nowrap; }
+  ul { margin: 0; padding-left: 5mm; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 9pt; background: #f4f1ec; padding: 0 1mm; border-radius: 1mm; }
+  .foot { margin-top: 2mm; font-size: 8.5pt; color: #555; }
+  .screen-only { max-width: 190mm; margin: 8px auto; }
+  .screen-only button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #8a3b12; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+  @media print { .screen-only { display: none; } body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+</style>
+</head>
+<body>
+<div class="screen-only"><button type="button" onclick="window.print()">Print (A4)</button></div>
+<div class="page">
+  <h1>WhatsApp Shop Kit: Quick Start <small>&nbsp;New shop in about 3 hours. Full detail: <code>docs/NEW-SHOP-CHECKLIST.md</code></small></h1>
+
+  <div class="edit"><b>Your edit routine (every file):</b> open the file on GitHub &rarr; click the <b>pencil</b> &rarr; <b>Ctrl+A</b> &rarr; <b>Delete</b> &rarr; <b>Paste</b> the complete new file &rarr; <b>Commit changes</b>. Wait 1 to 3 minutes for the live site to update.</div>
+
+  <table>
+    <tr><th></th><th>Step</th><th>What to do</th><th>Time</th></tr>
+    <tr><td class="n">0</td><td><b>Collect</b></td><td>From the owner: names (Sinhala and English), tagline, <b>WhatsApp number</b>, address, hours, about text, delivery and payment notes, one dark colour, product names, real prices and one photo each, stock list for the sales sheet.</td><td class="t">15 min</td></tr>
+    <tr><td class="n">1</td><td><b>Copy the kit</b></td><td>Your template repository &rarr; <b>Use this template</b> &rarr; new <b>public</b> repository named after the shop. Web address: <code>https://YOU.github.io/REPO/</code></td><td class="t">5 min</td></tr>
+    <tr><td class="n">2</td><td><b>Turn on Pages</b></td><td>Settings &rarr; Pages &rarr; Deploy from a branch &rarr; <b>main</b> / <b>(root)</b> &rarr; Save. Open the green link when it appears.</td><td class="t">5 min</td></tr>
+    <tr><td class="n">3</td><td><b>config.json</b></td><td>Shop details. <code>whatsappNumber</code> = digits only, country code first, no plus (<code>94771234567</code>). <code>siteUrl</code> = the shop address with <code>https://</code> and final slash.</td><td class="t">15 min</td></tr>
+    <tr><td class="n">4</td><td><b>Photos</b></td><td>About 600x600, WebP, <b>under 80 KB</b>, named <code>p001.webp</code>... Upload into <code>images/</code>. Delete the SAMPLE pictures.</td><td class="t">40 min</td></tr>
+    <tr><td class="n">5</td><td><b>Products</b></td><td>Open <code>/admin.html</code> on the live site. Fill in sections 2 to 4, fix all red messages, <b>Copy</b>, paste into <code>products.json</code>.</td><td class="t">30 min</td></tr>
+    <tr><td class="n">6</td><td><b>Share text</b></td><td>In <code>index.html</code> change the marked block at the top: title, description, <code>og:title</code>, <code>og:description</code>, <code>og:url</code>, <code>og:image</code>.</td><td class="t">5 min</td></tr>
+    <tr><td class="n">7</td><td><b>QR poster</b></td><td>Open <code>/qr.html</code>, print one test copy, scan it with a phone, then print the final A4.</td><td class="t">10 min</td></tr>
+    <tr><td class="n">8</td><td><b>Phone test</b></td><td>On a cheap Android with mobile data: Sinhala looks right, search works, sold-out cannot be added, send a test order to WhatsApp and check the message. Then the <b>privacy check</b> (Step 8b).</td><td class="t">20 min</td></tr>
+    <tr><td class="n">9</td><td><b>Sales sheet</b></td><td>Copy the blank template, fill the Stock sheet, add test sales, check Monthly Summary, delete the tests. Keep the file private.</td><td class="t">20 min</td></tr>
+    <tr><td class="n">10</td><td><b>Hand over</b></td><td>Print the owner guide (<code>SHOP-OWNER-GUIDE-si-en-A4.html</code>), add the shop link and your number, show the owner how an order looks.</td><td class="t">15 min</td></tr>
+  </table>
+
+  <div class="two">
+    <div>
+      <h2>Rules that never change</h2>
+      <ul>
+        <li>Shop details live only in <code>config.json</code> and <code>products.json</code> (plus the marked block in <code>index.html</code>).</li>
+        <li>Pictures: <code>images/...</code> only, never a web address.</li>
+        <li>Prices are whole rupees, no commas.</li>
+        <li>No customer data, no private sales file, no passwords in the repository.</li>
+        <li>Never change a price in the sales sheet without saving a copy first: past months change too.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>If something goes wrong</h2>
+      <ul>
+        <li><b>Blank page:</b> typo in <code>products.json</code>. Paste it into <code>admin.html</code> to see the problem.</li>
+        <li><b>No change visible:</b> wait 3 minutes, refresh.</li>
+        <li><b>WhatsApp button grey:</b> press F12, Console: a red <code>[Shop Kit]</code> message explains (usually the number).</li>
+        <li><b>Poster says "could not read config.json":</b> open it from the live address, not by double-click.</li>
+        <li><b>Facebook shows old picture:</b> use Facebook's Sharing Debugger, "Scrape Again".</li>
+      </ul>
+    </div>
+  </div>
+  <p class="foot">To test on your own computer: open a terminal in the kit folder, run <code>python -m http.server 8000</code>, open <code>http://localhost:8000</code>. Double-clicking <code>index.html</code> does not work.</p>
+</div>
+</body>
+</html>

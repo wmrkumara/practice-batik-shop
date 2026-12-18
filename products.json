@@ -1,0 +1,105 @@
+{
+  "categories": [
+    { "id": "dresses", "nameSi": "ගවුම්", "nameEn": "Dresses" },
+    { "id": "sarongs", "nameSi": "සරම්", "nameEn": "Sarongs" },
+    { "id": "shirts", "nameSi": "කමිස", "nameEn": "Shirts" }
+  ],
+  "products": [
+    {
+      "id": "p001",
+      "nameSi": "බටික් ගවුම",
+      "nameEn": "Batik dress",
+      "price": 4500,
+      "category": "dresses",
+      "image": "images/p001.webp",
+      "descriptionSi": "අතින් මුද්‍රණය කළ, ප්‍රමාණ S M L.",
+      "descriptionEn": "Hand printed, sizes S M L.",
+      "available": true,
+      "badge": "new"
+    },
+    {
+      "id": "p002",
+      "nameSi": "දිගු බටික් ගවුම",
+      "nameEn": "Long batik dress",
+      "price": 6200,
+      "category": "dresses",
+      "image": "images/p002.webp",
+      "descriptionSi": "සැහැල්ලු කපු රෙදි, දිග ගවුම.",
+      "descriptionEn": "Light cotton cloth, full length.",
+      "available": true,
+      "badge": "popular"
+    },
+    {
+      "id": "p003",
+      "nameSi": "බටික් සරම",
+      "nameEn": "Batik sarong",
+      "price": 1500,
+      "category": "sarongs",
+      "image": "images/p003.webp",
+      "descriptionSi": "අතින් හදපු සරම, කපු රෙදි.",
+      "descriptionEn": "Hand made sarong, cotton cloth.",
+      "available": true,
+      "badge": "popular"
+    },
+    {
+      "id": "p004",
+      "nameSi": "ලොකු සරම",
+      "nameEn": "Large sarong",
+      "price": 2250,
+      "category": "sarongs",
+      "image": "images/p004.webp",
+      "descriptionSi": "පළල වැඩි සරම, තද පාට.",
+      "descriptionEn": "Extra wide sarong, deep colours.",
+      "available": true,
+      "badge": ""
+    },
+    {
+      "id": "p005",
+      "nameSi": "බටික් කමිසය",
+      "nameEn": "Batik shirt",
+      "price": 3200,
+      "category": "shirts",
+      "image": "images/p005.webp",
+      "descriptionSi": "කෙටි අත් කමිසය, ප්‍රමාණ M L XL.",
+      "descriptionEn": "Short sleeve shirt, sizes M L XL.",
+      "available": true,
+      "badge": "new"
+    },
+    {
+      "id": "p006",
+      "nameSi": "දිගු අත් කමිසය",
+      "nameEn": "Long sleeve shirt",
+      "price": 3800,
+      "category": "shirts",
+      "image": "images/p006.webp",
+      "descriptionSi": "දිගු අත් කමිසය, කපු රෙදි.",
+      "descriptionEn": "Long sleeve shirt, cotton cloth.",
+      "available": false,
+      "badge": ""
+    },
+    {
+      "id": "p007",
+      "nameSi": "ළමා බටික් ගවුම",
+      "nameEn": "Girls batik frock",
+      "price": 2800,
+      "category": "dresses",
+      "image": "images/p007.webp",
+      "descriptionSi": "අවුරුදු 3 සිට 8 දක්වා.",
+      "descriptionEn": "For ages 3 to 8.",
+      "available": true,
+      "badge": ""
+    },
+    {
+      "id": "p008",
+      "nameSi": "බටික් සාරිය",
+      "nameEn": "Batik saree",
+      "price": 12500,
+      "category": "dresses",
+      "image": "images/p008.webp",
+      "descriptionSi": "අතින් මුද්‍රණය කළ සාරිය, බ්ලවුස් රෙදි සමඟ.",
+      "descriptionEn": "Hand printed saree, with blouse cloth.",
+      "available": true,
+      "badge": ""
+    }
+  ]
+}

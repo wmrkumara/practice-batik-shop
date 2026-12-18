@@ -12,7 +12,7 @@ A printable one-page copy is `QUICK-START-A4.html`. **Keep both copies the same.
 | 2 | **Turn on Pages** | Settings, Pages, Deploy from a branch, **main** / **(root)**, Save. Open the green link when it appears. | 5 min |
 | 3 | **config.json** | Shop details. `whatsappNumber` = digits only, country code first, no plus (`94771234567`). `siteUrl` = the shop address with `https://` and the final slash. | 15 min |
 | 4 | **Photos** | About 600x600, WebP, **under 80 KB**, named `p001.webp` and so on. Upload into `images/`. Delete the SAMPLE pictures. | 40 min |
-| 5 | **Products** | Open `/admin.html` on the live site. Fill in sections 2 to 4, fix all red messages, **Copy**, paste into `products.json`. | 30 min |
+| 5 | **Products** | Open `/admin.html` on the live site. Fill in sections 2 to 4, fix all red messages, **Copy**, paste into `products.json`. Optional sizes and colours: type them with commas, like `S, M, L`. | 30 min |
 | 6 | **Share text** | In `index.html` change the marked block at the top: title, description, `og:title`, `og:description`, `og:url`, `og:image`. | 5 min |
 | 7 | **QR poster** | Open `/qr.html`, print one test copy, scan it with a phone, then print the final A4. | 10 min |
 | 8 | **Phone test** | On a cheap Android with mobile data: Sinhala looks right, search works, sold-out cannot be added, send a test order to WhatsApp and check the message. Then the **privacy check** (Step 8b in the checklist). | 20 min |

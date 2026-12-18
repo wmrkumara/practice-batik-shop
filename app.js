@@ -51,7 +51,13 @@
       msgTotal: "එකතුව",
       msgName: "නම",
       msgPhone: "දුරකථන අංකය",
-      msgAddress: "ලිපිනය"
+      msgAddress: "ලිපිනය",
+      sizeLabel: "ප්‍රමාණය",
+      colourLabel: "වර්ණය",
+      chooseSize: "ප්‍රමාණය තෝරන්න",
+      chooseColour: "වර්ණය තෝරන්න",
+      needSize: "කරුණාකර ප්‍රමාණය තෝරන්න.",
+      needColour: "කරුණාකර වර්ණය තෝරන්න."
     },
     en: {
       add: "Add",
@@ -92,7 +98,13 @@
       msgTotal: "Total",
       msgName: "Name",
       msgPhone: "Phone",
-      msgAddress: "Address"
+      msgAddress: "Address",
+      sizeLabel: "Size",
+      colourLabel: "Colour",
+      chooseSize: "Choose size",
+      chooseColour: "Choose colour",
+      needSize: "Please choose a size.",
+      needColour: "Please choose a colour."
     }
   };
 
@@ -102,7 +114,7 @@
     products: [],
     lang: "si",
     waOk: false,
-    cart: {},         // product id -> quantity
+    cart: {},         // cart key (product id, or id~size~colour) -> quantity
     category: "all",  // selected category chip (not stored)
     query: ""         // search text (not stored)
   };
@@ -157,6 +169,79 @@
       if (state.products[i].id === id) return state.products[i];
     }
     return null;
+  }
+
+  // ---------- Variants: optional sizes and colours on a product ----------
+  var MAX_OPTIONS = 12;
+  var MAX_OPTION_LENGTH = 30;
+
+  function cleanKey(s) { return String(s).replace(/[~"'\\<>]/g, "").trim(); }
+
+  // Accepts "M" or { "nameSi": "...", "nameEn": "..." } and returns [{ si, en, key }].
+  function normalizeOptions(list, label, pid) {
+    var out = [], seen = {};
+    if (list === undefined || list === null) return out;
+    var where = "products.json (" + pid + ") " + label;
+    if (!Array.isArray(list)) { warnOnce(where, where + " must be a list, like [\"S\", \"M\"]. It is ignored."); return out; }
+    list.forEach(function (raw) {
+      var si, en;
+      if (typeof raw === "string" || typeof raw === "number") { si = en = String(raw); }
+      else if (raw && typeof raw === "object") { si = String(raw.nameSi || ""); en = String(raw.nameEn || ""); }
+      else return;
+      si = si.trim(); en = en.trim();
+      if (!si && !en) return;
+      if (!si) si = en;
+      if (!en) en = si;
+      if (si.length > MAX_OPTION_LENGTH || en.length > MAX_OPTION_LENGTH) {
+        warnOnce(where + si, where + ': "' + si + '" is longer than ' + MAX_OPTION_LENGTH + " letters and is ignored.");
+        return;
+      }
+      var key = cleanKey(en) || cleanKey(si);
+      if (!key || seen[key]) { warnOnce(where + key, where + ': "' + en + '" is empty or repeated and is ignored.'); return; }
+      if (out.length >= MAX_OPTIONS) { warnOnce(where + "max", where + " has more than " + MAX_OPTIONS + " choices; the extra ones are ignored."); return; }
+      seen[key] = true;
+      out.push({ si: si, en: en, key: key });
+    });
+    return out;
+  }
+
+  function prepareProducts() {
+    state.products.forEach(function (p) {
+      p._sizes = normalizeOptions(p.sizes, "sizes", p.id);
+      p._colours = normalizeOptions(p.colours, "colours", p.id);
+    });
+  }
+
+  function hasOptions(p) { return !!((p._sizes && p._sizes.length) || (p._colours && p._colours.length)); }
+  function optionLabel(o) { return state.lang === "si" ? o.si : o.en; }
+  function findOption(list, key) {
+    for (var i = 0; i < list.length; i++) if (list[i].key === key) return list[i];
+    return null;
+  }
+
+  // A cart key is the product id, or id~size~colour when the product has choices.
+  function cartKey(p, size, colour) {
+    if (!hasOptions(p)) return p.id;
+    return p.id + "~" + (size ? size.key : "") + "~" + (colour ? colour.key : "");
+  }
+
+  // Turns a cart key back into { p, size, colour }, or null if it no longer matches the products.
+  function parseKey(key) {
+    var parts = String(key).split("~");
+    var p = findProduct(parts[0]);
+    if (!p) return null;
+    var size = null, colour = null;
+    if (!hasOptions(p)) return parts.length === 1 ? { p: p, size: null, colour: null } : null;
+    if (p._sizes.length) { size = findOption(p._sizes, parts[1] || ""); if (!size) return null; }
+    if (p._colours.length) { colour = findOption(p._colours, parts[2] || ""); if (!colour) return null; }
+    return { p: p, size: size, colour: colour };
+  }
+
+  function variantText(v) {
+    var bits = [];
+    if (v.size) bits.push(optionLabel(v.size));
+    if (v.colour) bits.push(optionLabel(v.colour));
+    return bits.join(", ");
   }
 
   // ---------- Safe values from the data files ----------
@@ -236,10 +321,10 @@
         var parsed = JSON.parse(raw);
         if (parsed && typeof parsed === "object") {
           Object.keys(parsed).forEach(function (id) {
-            var p = findProduct(id);
+            var v = parseKey(id);
             var q = Math.floor(Number(parsed[id]));
-            // Only keep products that still exist and are available.
-            if (p && p.available !== false && q > 0) cart[id] = Math.min(q, MAX_QTY);
+            // Only keep products (and choices) that still exist and are available.
+            if (v && v.p.available !== false && q > 0) cart[id] = Math.min(q, MAX_QTY);
           });
         }
       }
@@ -260,15 +345,15 @@
   function cartTotal() {
     var sum = 0;
     Object.keys(state.cart).forEach(function (id) {
-      var p = findProduct(id);
-      if (p) sum += Math.round(Number(p.price) || 0) * state.cart[id];
+      var v = parseKey(id);
+      if (v) sum += Math.round(Number(v.p.price) || 0) * state.cart[id];
     });
     return sum;
   }
 
   function changeQty(id, delta) {
-    var p = findProduct(id);
-    if (!p || p.available === false) return;
+    var v = parseKey(id);
+    if (!v || v.p.available === false) return;
     var q = (state.cart[id] || 0) + delta;
     if (q <= 0) delete state.cart[id];
     else state.cart[id] = Math.min(q, MAX_QTY);
@@ -295,12 +380,14 @@
     var ids = Object.keys(state.cart);
     var n = 0;
     ids.forEach(function (id) {
-      var p = findProduct(id);
-      if (!p) return;
+      var v = parseKey(id);
+      if (!v) return;
+      var p = v.p;
       n += 1;
       var qty = state.cart[id];
       var line = Math.round(Number(p.price) || 0) * qty;
-      lines.push(n + ") " + pick(p, "name") + " x " + qty + " \u2014 " + formatPrice(line));
+      var vt = variantText(v);
+      lines.push(n + ") " + pick(p, "name") + (vt ? " \u2013 " + vt : "") + " x " + qty + " \u2014 " + formatPrice(line));
     });
 
     lines.push(L.msgTotal + ": " + formatPrice(cartTotal()));
@@ -447,6 +534,20 @@
       body.appendChild(stock);
     }
 
+    var sizeSel = null, colourSel = null, optWarn = null;
+    if (p.available !== false && hasOptions(p)) {
+      var opts = document.createElement("div");
+      opts.className = "p-opts";
+      if (p._sizes.length) { sizeSel = makeSelect(t("chooseSize"), p._sizes, t("sizeLabel") + ": " + name); opts.appendChild(sizeSel); }
+      if (p._colours.length) { colourSel = makeSelect(t("chooseColour"), p._colours, t("colourLabel") + ": " + name); opts.appendChild(colourSel); }
+      optWarn = document.createElement("p");
+      optWarn.className = "opt-warn";
+      optWarn.setAttribute("role", "alert");
+      optWarn.hidden = true;
+      opts.appendChild(optWarn);
+      body.appendChild(opts);
+    }
+
     var add = document.createElement("button");
     add.type = "button";
     add.className = "add-btn";
@@ -456,7 +557,17 @@
       add.disabled = true;
     } else {
       add.addEventListener("click", function () {
-        changeQty(p.id, 1);
+        var size = null, colour = null;
+        if (sizeSel) {
+          size = findOption(p._sizes, sizeSel.value);
+          if (!size) { optWarn.textContent = t("needSize"); optWarn.hidden = false; sizeSel.focus(); return; }
+        }
+        if (colourSel) {
+          colour = findOption(p._colours, colourSel.value);
+          if (!colour) { optWarn.textContent = t("needColour"); optWarn.hidden = false; colourSel.focus(); return; }
+        }
+        if (optWarn) optWarn.hidden = true;
+        changeQty(cartKey(p, size, colour), 1);
         flashAdded(add);
       });
     }
@@ -464,6 +575,23 @@
 
     li.appendChild(body);
     return li;
+  }
+
+  function makeSelect(placeholder, options, ariaLabel) {
+    var sel = document.createElement("select");
+    sel.className = "opt-select";
+    sel.setAttribute("aria-label", ariaLabel);
+    var first = document.createElement("option");
+    first.value = "";
+    first.textContent = placeholder;
+    sel.appendChild(first);
+    options.forEach(function (o) {
+      var op = document.createElement("option");
+      op.value = o.key;
+      op.textContent = optionLabel(o);
+      sel.appendChild(op);
+    });
+    return sel;
   }
 
   function flashAdded(btn) {
@@ -580,6 +708,11 @@
     $("dlgName").textContent = name;
     $("dlgPrice").textContent = formatPrice(p.price);
     $("dlgDesc").textContent = pick(p, "description");
+    var bits = [];
+    if (p._sizes && p._sizes.length) bits.push(t("sizeLabel") + ": " + p._sizes.map(optionLabel).join(", "));
+    if (p._colours && p._colours.length) bits.push(t("colourLabel") + ": " + p._colours.map(optionLabel).join(", "));
+    $("dlgOpts").textContent = bits.join("  \u00b7  ");
+    $("dlgOpts").hidden = bits.length === 0;
     $("dlgClose").setAttribute("aria-label", t("close"));
   }
 
@@ -672,7 +805,7 @@
     var list = $("cartList");
     while (list.firstChild) list.removeChild(list.firstChild);
 
-    var ids = Object.keys(state.cart).filter(function (id) { return !!findProduct(id); });
+    var ids = Object.keys(state.cart).filter(function (id) { return !!parseKey(id); });
     var empty = ids.length === 0;
     $("cartEmpty").textContent = t("cartEmpty");
     $("cartEmpty").hidden = !empty;
@@ -680,9 +813,12 @@
     $("cartTotal").hidden = empty;
 
     ids.forEach(function (id) {
-      var p = findProduct(id);
+      var v = parseKey(id);
+      var p = v.p;
       var qty = state.cart[id];
+      var vt = variantText(v);
       var name = pick(p, "name");
+      var label = vt ? name + " \u2013 " + vt : name;
 
       var li = document.createElement("li");
       li.className = "cart-item";
@@ -691,6 +827,13 @@
       nm.className = "ci-name";
       nm.textContent = name;
       li.appendChild(nm);
+
+      if (vt) {
+        var vp = document.createElement("p");
+        vp.className = "ci-variant";
+        vp.textContent = vt;
+        li.appendChild(vp);
+      }
 
       var unit = document.createElement("p");
       unit.className = "ci-unit";
@@ -704,7 +847,7 @@
       minus.type = "button";
       minus.className = "qty-btn";
       minus.textContent = "\u2212";
-      minus.setAttribute("aria-label", t("minus") + ": " + name);
+      minus.setAttribute("aria-label", t("minus") + ": " + label);
       minus.setAttribute("data-act", "minus");
       minus.setAttribute("data-id", id);
       minus.addEventListener("click", function () { changeQty(id, -1); });
@@ -717,7 +860,7 @@
       plus.type = "button";
       plus.className = "qty-btn";
       plus.textContent = "+";
-      plus.setAttribute("aria-label", t("plus") + ": " + name);
+      plus.setAttribute("aria-label", t("plus") + ": " + label);
       plus.setAttribute("data-act", "plus");
       plus.setAttribute("data-id", id);
       plus.addEventListener("click", function () { changeQty(id, 1); });
@@ -730,7 +873,7 @@
       rem.type = "button";
       rem.className = "remove-btn";
       rem.textContent = t("remove");
-      rem.setAttribute("aria-label", t("remove") + ": " + name);
+      rem.setAttribute("aria-label", t("remove") + ": " + label);
       rem.setAttribute("data-act", "remove");
       rem.setAttribute("data-id", id);
       rem.addEventListener("click", function () { removeItem(id); });
@@ -886,6 +1029,7 @@
       return productsRequest.then(function (data) {
         state.categories = Array.isArray(data.categories) ? data.categories : [];
         state.products = Array.isArray(data.products) ? data.products : [];
+        prepareProducts();
         loadCart();
         renderChips();
         renderGrid();

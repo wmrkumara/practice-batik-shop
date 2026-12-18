@@ -54,7 +54,7 @@ shop-kit-template/
 
 | Field | Meaning |
 |---|---|
-| `shopNameSi`, `shopNameEn` | Shop name |
+| `shopNameSi`, `shopNameEn` | Shop name. House style: Sinhala name, then the English name in brackets, like `බතික් කඩේ (Batik Shop)`. The same style is used for every `nameSi` in `products.json` |
 | `taglineSi`, `taglineEn` | Short line under the name |
 | `whatsappNumber` | Digits only, country code first, no plus sign (for example `94771234567`). A wrong number shows a clear error in the browser console |
 | `primaryColor` | The one main colour, like `#8a3b12`. White text is used on it, so choose a dark colour (a console warning appears if it is too light) |
@@ -74,6 +74,7 @@ shop-kit-template/
 - `price` is a whole number of rupees (shown as 4,500).
 - `available: false` shows a grey "Out of stock" label and disables the Add button.
 - `badge` is `new`, `popular` or empty.
+- `sizes` and `colours` are optional lists of choices, for example `"sizes": ["S", "M", "L"]` and `"colours": [{ "nameSi": "රතු (Red)", "nameEn": "Red" }, "Blue"]` (a plain word is used in both languages). When a product has choices, the customer must pick them before **Add**. The order panel and the WhatsApp message then show them, for example `1) බතික් ගවුම (Batik dress) – M, Red x 1 — Rs. 4,500`. The same product in two colours is two lines in the order. Limits: 12 choices per list, 30 letters per choice, no repeats; anything else is ignored and shown as a red `[Shop Kit]` message in the Console. The price, photo and "Out of stock" setting are the same for all choices, and the sales sheet counts stock per product, not per size or colour. If a size or colour needs its own price or photo, make it a separate product.
 
 The easiest way to edit `products.json` is `admin.html`: it gives you forms, checks your entries, and shows the complete new file with a **Copy** button. It never saves to a server; you paste the text into GitHub yourself.
 

@@ -118,6 +118,51 @@
   }
   function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
 
+  // ---------- Sizes and colours (optional choices on a product) ----------
+  var MAX_OPTIONS = 12, MAX_OPTION_LENGTH = 30;
+
+  // List from products.json -> one line of text, for example: S, M, L   or   රතු (Red) | Red, Blue
+  function optionsToText(list) {
+    if (!Array.isArray(list)) return "";
+    return list.map(function (o) {
+      if (o && typeof o === "object") {
+        var si = String(o.nameSi || ""), en = String(o.nameEn || "");
+        return si && en && si !== en ? si + " | " + en : (en || si);
+      }
+      return String(o);
+    }).filter(Boolean).join(", ");
+  }
+
+  // One line of text -> list for products.json: "S, M" -> ["S","M"]; "රතු | Red" -> { nameSi, nameEn }
+  function textToOptions(text) {
+    var out = [];
+    String(text || "").split(",").forEach(function (part) {
+      part = part.trim();
+      if (!part) return;
+      var bar = part.indexOf("|");
+      if (bar === -1) { out.push(part); return; }
+      var si = part.slice(0, bar).trim(), en = part.slice(bar + 1).trim();
+      if (si && en) out.push({ nameSi: si, nameEn: en }); else out.push(si || en);
+    });
+    return out;
+  }
+
+  function optionKey(o) { return String(typeof o === "string" ? o : (o.nameEn || o.nameSi)).replace(/[~"'\\<>]/g, "").trim(); }
+
+  function checkOptions(m, label, text) {
+    var list = textToOptions(text), seen = {};
+    if (list.length > MAX_OPTIONS) addMsg(m, "err", label + ": at most " + MAX_OPTIONS + " choices (you have " + list.length + ").");
+    list.forEach(function (o) {
+      var shown = typeof o === "string" ? o : o.nameSi + " | " + o.nameEn;
+      var long = typeof o === "string" ? o.length : Math.max(o.nameSi.length, o.nameEn.length);
+      if (long > MAX_OPTION_LENGTH) addMsg(m, "err", label + ": \"" + shown + "\" is longer than " + MAX_OPTION_LENGTH + " letters.");
+      var k = optionKey(o);
+      if (!k) addMsg(m, "err", label + ": a choice is empty.");
+      else if (seen[k]) addMsg(m, "err", label + ": \"" + k + "\" is written twice.");
+      seen[k] = true;
+    });
+  }
+
   // ---------- Loading ----------
   function normalise(obj) {
     if (!obj || typeof obj !== "object") throw new Error("This is not a products.json object.");
@@ -137,7 +182,9 @@
         descriptionSi: String(p.descriptionSi || ""),
         descriptionEn: String(p.descriptionEn || ""),
         available: p.available !== false,
-        badge: p.badge === "new" || p.badge === "popular" ? p.badge : ""
+        badge: p.badge === "new" || p.badge === "popular" ? p.badge : "",
+        sizesText: optionsToText(p.sizes),
+        coloursText: optionsToText(p.colours)
       };
     });
   }
@@ -383,6 +430,10 @@
           field("Category", sel),
           field("Badge", badge)
         ]),
+        h("div", { "class": "grid2" }, [
+          field("Sizes (optional): S, M, L", textInput(p.sizesText, function (v) { p.sizesText = v; refresh(); }, { autocomplete: "off" })),
+          field("Colours (optional): Red, Blue  or  \u0dbb\u0dad\u0dd4 | Red, \u0db1\u0dd2\u0dbd\u0dca | Blue", textInput(p.coloursText, function (v) { p.coloursText = v; refresh(); }, { autocomplete: "off" }))
+        ]),
         field("Image path (for example images/p001.webp)", textInput(p.image, function (v) { p.image = v.trim(); refresh(); }, { autocomplete: "off" })),
         h("div", { "class": "grid2" }, [
           field("Description in Sinhala", descSi),
@@ -399,7 +450,8 @@
     data.products.push({
       id: nextId(data.products, "p", 3), nameSi: "", nameEn: "", price: "",
       category: data.categories.length ? data.categories[0].id : "",
-      image: "", descriptionSi: "", descriptionEn: "", available: true, badge: ""
+      image: "", descriptionSi: "", descriptionEn: "", available: true, badge: "",
+      sizesText: "", coloursText: ""
     });
     renderProducts(); refresh();
     var cards = $("prodList").children;
@@ -467,6 +519,8 @@
         }
       }
       if (!p.descriptionSi && !p.descriptionEn) addMsg(m, "warn", "No description.");
+      checkOptions(m, "Sizes", p.sizesText);
+      checkOptions(m, "Colours", p.coloursText);
       res.prods.push(m);
     });
 
@@ -495,13 +549,17 @@
     var out = {
       categories: data.categories.map(function (c) { return { id: c.id, nameSi: c.nameSi, nameEn: c.nameEn }; }),
       products: data.products.map(function (p) {
-        return {
+        var o = {
           id: p.id, nameSi: p.nameSi, nameEn: p.nameEn,
           price: /^\d+$/.test(p.price) ? Number(p.price) : p.price,
           category: p.category, image: p.image,
           descriptionSi: p.descriptionSi, descriptionEn: p.descriptionEn,
           available: !!p.available, badge: p.badge
         };
+        var sizes = textToOptions(p.sizesText), colours = textToOptions(p.coloursText);
+        if (sizes.length) o.sizes = sizes;
+        if (colours.length) o.colours = colours;
+        return o;
       })
     };
     return JSON.stringify(out, null, 2) + "\n";

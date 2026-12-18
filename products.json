@@ -27,7 +27,27 @@
       "descriptionSi": "අතින් මුද්‍රණය කළ, ප්‍රමාණ S M L.",
       "descriptionEn": "Hand printed, sizes S M L.",
       "available": true,
-      "badge": "new"
+      "badge": "new",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colours": [
+        {
+          "nameSi": "රතු (Red)",
+          "nameEn": "Red"
+        },
+        {
+          "nameSi": "නිල් (Blue)",
+          "nameEn": "Blue"
+        },
+        {
+          "nameSi": "කොළ (Green)",
+          "nameEn": "Green"
+        }
+      ]
     },
     {
       "id": "p002",
@@ -51,7 +71,17 @@
       "descriptionSi": "අතින් හදපු සරම, කපු රෙදි.",
       "descriptionEn": "Hand made sarong, cotton cloth.",
       "available": true,
-      "badge": "popular"
+      "badge": "popular",
+      "colours": [
+        {
+          "nameSi": "නිල් (Blue)",
+          "nameEn": "Blue"
+        },
+        {
+          "nameSi": "කොළ (Green)",
+          "nameEn": "Green"
+        }
+      ]
     },
     {
       "id": "p004",
@@ -75,7 +105,12 @@
       "descriptionSi": "කෙටි අත් කමිසය, ප්‍රමාණ M L XL.",
       "descriptionEn": "Short sleeve shirt, sizes M L XL.",
       "available": true,
-      "badge": "new"
+      "badge": "new",
+      "sizes": [
+        "M",
+        "L",
+        "XL"
+      ]
     },
     {
       "id": "p006",

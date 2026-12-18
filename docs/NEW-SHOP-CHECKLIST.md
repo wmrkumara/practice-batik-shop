@@ -58,7 +58,7 @@ Open `config.json`, use the **edit routine**, and paste the full new file. Chang
 
 | Field | What to put |
 |---|---|
-| `shopNameSi`, `shopNameEn` | Shop name |
+| `shopNameSi`, `shopNameEn` | Shop name. In `shopNameSi` write the English name in brackets after the Sinhala, like `පුහුණු බතික් කඩේ (Practice Batik Shop)`. The poster then does not repeat the English name |
 | `taglineSi`, `taglineEn` | One short line |
 | `whatsappNumber` | **Digits only, country code first, no plus sign, no spaces, no leading 0.** Sri Lanka example: number 077 123 4567 becomes `94771234567` |
 | `primaryColor` | One dark colour like `#8a3b12` (six characters after the #). White text is shown on it, so it must be dark. If it is too light, the Console shows a red `[Shop Kit]` warning (it needs a contrast of at least 4.5:1) |
@@ -96,6 +96,7 @@ For each product:
 - [ ] **Section 2:** list your image paths (`images/p001.webp` ...). Or press the file chooser and pick the real photos so the page reads their sizes and warns about anything over 80 KB.
 - [ ] **Section 3:** make the categories. The id is a short code like `dresses` (letters, numbers, - or _).
 - [ ] **Section 4:** add every product: Sinhala and English names, price as a **whole number with no commas**, category, image path, descriptions, badge (new / popular / none), and untick **In stock** for items that are sold out.
+- [ ] **Sizes and colours (optional):** in the two fields of each product, type the choices with commas: `S, M, L` and `Red, Blue`. For a Sinhala name too, write `රතු | Red, නිල් | Blue`. Same price and photo for all choices. Test one product on a phone: **Add** must ask for the size and colour first, and the WhatsApp message must show them. If a size or colour needs its own price or photo, make it a separate product instead.
 - [ ] **Section 5:** fix every **red** message (Copy stays blocked until none are left). Yellow warnings are advice.
 - [ ] Press **Copy**. Open `products.json` on GitHub, use the **edit routine**, paste, commit.
 - [ ] Wait 1 to 3 minutes and check the live site: products, prices and pictures.

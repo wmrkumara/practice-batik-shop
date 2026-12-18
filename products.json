@@ -1,13 +1,25 @@
 {
   "categories": [
-    { "id": "dresses", "nameSi": "ගවුම්", "nameEn": "Dresses" },
-    { "id": "sarongs", "nameSi": "සරම්", "nameEn": "Sarongs" },
-    { "id": "shirts", "nameSi": "කමිස", "nameEn": "Shirts" }
+    {
+      "id": "dresses",
+      "nameSi": "ගවුම්",
+      "nameEn": "Dresses"
+    },
+    {
+      "id": "sarongs",
+      "nameSi": "සරම්",
+      "nameEn": "Sarongs"
+    },
+    {
+      "id": "shirts",
+      "nameSi": "කමිස",
+      "nameEn": "Shirts"
+    }
   ],
   "products": [
     {
       "id": "p001",
-      "nameSi": "බටික් ගවුම",
+      "nameSi": "බතික් ගවුම (Batik dress)",
       "nameEn": "Batik dress",
       "price": 4500,
       "category": "dresses",
@@ -19,7 +31,7 @@
     },
     {
       "id": "p002",
-      "nameSi": "දිගු බටික් ගවුම",
+      "nameSi": "දිගු බතික් ගවුම (Long batik dress)",
       "nameEn": "Long batik dress",
       "price": 6200,
       "category": "dresses",
@@ -31,7 +43,7 @@
     },
     {
       "id": "p003",
-      "nameSi": "බටික් සරම",
+      "nameSi": "බතික් සරම (Batik sarong)",
       "nameEn": "Batik sarong",
       "price": 1500,
       "category": "sarongs",
@@ -43,7 +55,7 @@
     },
     {
       "id": "p004",
-      "nameSi": "ලොකු සරම",
+      "nameSi": "ලොකු සරම (Large sarong)",
       "nameEn": "Large sarong",
       "price": 2250,
       "category": "sarongs",
@@ -55,7 +67,7 @@
     },
     {
       "id": "p005",
-      "nameSi": "බටික් කමිසය",
+      "nameSi": "බතික් කමිසය (Batik shirt)",
       "nameEn": "Batik shirt",
       "price": 3200,
       "category": "shirts",
@@ -67,7 +79,7 @@
     },
     {
       "id": "p006",
-      "nameSi": "දිගු අත් කමිසය",
+      "nameSi": "දිගු අත් කමිසය (Long sleeve shirt)",
       "nameEn": "Long sleeve shirt",
       "price": 3800,
       "category": "shirts",
@@ -79,7 +91,7 @@
     },
     {
       "id": "p007",
-      "nameSi": "ළමා බටික් ගවුම",
+      "nameSi": "ළමා බතික් ගවුම (Girls batik frock)",
       "nameEn": "Girls batik frock",
       "price": 2800,
       "category": "dresses",
@@ -91,7 +103,7 @@
     },
     {
       "id": "p008",
-      "nameSi": "බටික් සාරිය",
+      "nameSi": "බතික් සාරිය (Batik saree)",
       "nameEn": "Batik saree",
       "price": 12500,
       "category": "dresses",
